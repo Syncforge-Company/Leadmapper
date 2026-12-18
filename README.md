@@ -21,6 +21,9 @@ Local lead prospecting tool for **SyncForge**. It searches Google Maps for busin
 4. **Write the first message** per niche, opening with the main problem found. The message can be edited and opened straight in WhatsApp (mobile numbers only).
 5. **Track contacts**: each lead gets a status (new, message sent, replied, closed, discarded). Contacted leads are hidden by default, so nobody messages the same business twice. Opening WhatsApp marks the lead as "message sent".
 6. **Export CSV** of the current list (semicolon separated, opens in Excel).
+7. **Contatos page**: everyone already contacted, with totals per status and filters by status, niche and name. Setting a contact back to "Novo" returns it to the prospecting list.
+
+![Contatos page with sample data](docs/contatos.jpg)
 
 ## 🚀 Getting started
 
@@ -61,14 +64,23 @@ src/
   score.js             score and reasons
   contacts.js          contact status saved in data/contacts.json
 public/
-  index.html, styles.css
-  js/app.js            UI
-  js/api.js            API calls
-  js/niches.js         niches, specialties, statuses (shared with the server)
-  js/message.js        first message and WhatsApp link (shared with tests)
-  js/csv.js            CSV export
+  index.html           shell: header, menu and the page area
+  shared/
+    base.css           colors, controls, header and cards
+    router.js          loads one module per page (#prospeccao, #contatos)
+    api.js             API calls
+    niches.js          niches, specialties, statuses (shared with the server)
+    message.js         first message and WhatsApp link (shared with tests)
+    csv.js             CSV export
+  modules/
+    prospeccao/        prospeccao.html, prospeccao.css, prospeccao.js
+    contatos/          contatos.html, contatos.css, contatos.js
 test/                  node:test suites
 ```
+
+### Adding a page
+
+Create `public/modules/<name>/` with `<name>.html`, `<name>.css` and `<name>.js`, add `<name>` to `MODULES` in `shared/router.js` and a link in the menu of `index.html`. The JS exports `mount(root, { config })` and may return a cleanup function. Prefix the module CSS with the module's root class (e.g. `.contatos`) so styles do not leak between pages.
 
 ### API
 
@@ -77,7 +89,7 @@ test/                  node:test suites
 | `GET` | `/api/config` | Niches, statuses and whether the key is set |
 | `GET` | `/api/leads?niche=&specialty=&pages=` | Runs a search (`specialty=all` for every specialty, `pages` 1–3) |
 | `GET` | `/api/contacts` | Saved contact statuses |
-| `PUT` | `/api/contacts` | `{ id, status, name, phone }`; status `novo` clears it |
+| `PUT` | `/api/contacts` | `{ id, status, name, phone, niche }`; status `novo` clears it |
 
 ## 📝 Notes
 

@@ -21,6 +21,9 @@ Ferramenta de prospecção local da **SyncForge**. Busca empresas de Manaus no G
 4. **Escreve a primeira mensagem** por nicho, abrindo com o principal problema encontrado. Dá para editar a mensagem e abrir direto no WhatsApp (só para celulares).
 5. **Controla os contatos**: cada lead tem um status (novo, mensagem enviada, respondeu, fechou, descartado). Quem já foi contatado fica escondido por padrão, para ninguém mandar mensagem duas vezes para a mesma empresa. Abrir o WhatsApp marca o lead como "mensagem enviada".
 6. **Exporta CSV** da lista atual (separado por ponto e vírgula, abre no Excel).
+7. **Página de Contatos**: todos que já foram contatados, com o total por status e filtros por status, nicho e nome. Voltar um contato para "Novo" devolve ele para a lista de prospecção.
+
+![Página de Contatos com dados de exemplo](docs/contatos.jpg)
 
 ## 🚀 Como rodar
 
@@ -61,14 +64,23 @@ src/
   score.js             score e motivos
   contacts.js          status dos contatos em data/contacts.json
 public/
-  index.html, styles.css
-  js/app.js            interface
-  js/api.js            chamadas à API
-  js/niches.js         nichos, especialidades e status (compartilhado com o servidor)
-  js/message.js        primeira mensagem e link do WhatsApp (compartilhado com os testes)
-  js/csv.js            exportação CSV
+  index.html           casca: topo, menu e área da página
+  shared/
+    base.css           cores, campos, botões, topo e cards
+    router.js          carrega um módulo por página (#prospeccao, #contatos)
+    api.js             chamadas à API
+    niches.js          nichos, especialidades e status (compartilhado com o servidor)
+    message.js         primeira mensagem e link do WhatsApp (compartilhado com os testes)
+    csv.js             exportação CSV
+  modules/
+    prospeccao/        prospeccao.html, prospeccao.css, prospeccao.js
+    contatos/          contatos.html, contatos.css, contatos.js
 test/                  testes com node:test
 ```
+
+### Como criar uma página nova
+
+Crie `public/modules/<nome>/` com `<nome>.html`, `<nome>.css` e `<nome>.js`, adicione `<nome>` em `MODULES` no `shared/router.js` e um link no menu do `index.html`. O JS exporta `mount(root, { config })` e pode devolver uma função de limpeza. Comece cada regra do CSS do módulo pela classe raiz dele (ex.: `.contatos`), para o estilo de uma página não vazar para outra.
 
 ### API
 
@@ -77,7 +89,7 @@ test/                  testes com node:test
 | `GET` | `/api/config` | Nichos, status e se a chave está configurada |
 | `GET` | `/api/leads?niche=&specialty=&pages=` | Faz a busca (`specialty=all` para todas, `pages` de 1 a 3) |
 | `GET` | `/api/contacts` | Status de contato salvos |
-| `PUT` | `/api/contacts` | `{ id, status, name, phone }`; o status `novo` apaga o registro |
+| `PUT` | `/api/contacts` | `{ id, status, name, phone, niche }`; o status `novo` apaga o registro |
 
 ## 📝 Observações
 
