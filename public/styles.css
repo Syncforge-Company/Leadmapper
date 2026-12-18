@@ -1,0 +1,159 @@
+:root {
+  --navy: #0b1b3f;
+  --blue: #2563ff;
+  --blue-soft: #eef3ff;
+  --gray: #55607a;
+  --line: #e3e8f2;
+  --bg: #f6f8fc;
+  --white: #fff;
+  --green: #128c4a;
+  --radius: 12px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--navy);
+  font: 16px/1.5 Inter, system-ui, sans-serif;
+}
+
+main { max-width: 1040px; margin: 0 auto; padding: 24px 16px 64px; }
+
+button, select, input, textarea { font: inherit; }
+
+button, .button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--blue);
+  color: var(--white);
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+button:disabled { opacity: .6; cursor: wait; }
+button.secondary { background: var(--blue-soft); color: var(--blue); }
+.button.whatsapp { background: var(--green); }
+.button[aria-disabled="true"] { background: var(--line); color: var(--gray); pointer-events: none; }
+
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+
+select, textarea {
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--white);
+  color: var(--navy);
+}
+
+label { display: grid; gap: 6px; font-size: 14px; font-weight: 600; color: var(--gray); }
+label.check { display: flex; align-items: center; gap: 8px; }
+
+/* Header */
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px max(16px, calc((100% - 1040px) / 2));
+  background: var(--white);
+  border-bottom: 1px solid var(--line);
+}
+
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand small { display: block; color: var(--gray); }
+.brand-mark {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--navy);
+  color: var(--white);
+  font-weight: 800;
+}
+
+.api-status { margin: 0; font-size: 14px; color: var(--gray); }
+.api-status.error { color: #c2410c; }
+
+/* Search */
+.search, .toolbar, .lead {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.search { padding: 20px; }
+
+#search-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  align-items: end;
+  gap: 16px;
+}
+
+.hint { margin: 12px 0 0; font-size: 14px; color: var(--gray); }
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 16px;
+  padding: 16px 20px;
+}
+
+.toolbar p { margin: 0; font-weight: 600; }
+.toolbar-actions { display: flex; flex-wrap: wrap; align-items: end; gap: 16px; }
+
+.feedback { min-height: 24px; color: var(--gray); }
+.feedback.error { color: #c2410c; }
+
+/* Leads */
+.leads { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+
+.lead { padding: 20px; }
+.lead.contacted { opacity: .7; }
+
+.lead-head { display: flex; justify-content: space-between; gap: 16px; }
+.lead-name { margin: 0; font-size: 19px; }
+.lead-meta, .lead-site { margin: 4px 0 0; font-size: 14px; color: var(--gray); }
+.lead-site a { color: var(--blue); overflow-wrap: anywhere; }
+
+.score {
+  flex: none;
+  align-self: start;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--blue-soft);
+  color: var(--blue);
+  font-weight: 800;
+}
+
+.score.hot { background: var(--blue); color: var(--white); }
+
+.reasons { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; padding: 0; list-style: none; }
+.reasons li { padding: 4px 10px; border-radius: 999px; background: var(--bg); font-size: 13px; }
+.reasons li.problem { background: #fff1e8; color: #9a3412; }
+
+.message { margin-top: 12px; }
+.message summary { cursor: pointer; font-weight: 600; color: var(--blue); }
+.message textarea { width: 100%; margin-top: 8px; resize: vertical; }
+
+.lead-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 16px; }
+.lead-actions .status { margin-left: auto; }
+.link { color: var(--blue); font-weight: 600; }
+
+@media (max-width: 600px) {
+  .lead-actions .status { margin-left: 0; width: 100%; }
+}
