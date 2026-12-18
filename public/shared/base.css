@@ -1,0 +1,104 @@
+/* Shared look: colors, typography, controls, header and cards. Module styles live next to each module. */
+
+:root {
+  --navy: #0b1b3f;
+  --blue: #2563ff;
+  --blue-soft: #eef3ff;
+  --gray: #55607a;
+  --line: #e3e8f2;
+  --bg: #f6f8fc;
+  --white: #fff;
+  --green: #128c4a;
+  --orange: #9a3412;
+  --orange-soft: #fff1e8;
+  --radius: 12px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--navy);
+  font: 16px/1.5 Inter, system-ui, sans-serif;
+}
+
+main { max-width: 1040px; margin: 0 auto; padding: 24px 16px 64px; }
+
+h1 { margin: 0 0 16px; font-size: 26px; }
+
+button, select, input, textarea { font: inherit; }
+
+button, .button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--blue);
+  color: var(--white);
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+button:disabled { opacity: .6; cursor: wait; }
+button.secondary { background: var(--blue-soft); color: var(--blue); }
+
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+
+select, textarea {
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--white);
+  color: var(--navy);
+}
+
+label { display: grid; gap: 6px; font-size: 14px; font-weight: 600; color: var(--gray); }
+label.check { display: flex; align-items: center; gap: 8px; }
+
+.card {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.hint { margin: 12px 0 0; font-size: 14px; color: var(--gray); }
+.feedback { min-height: 24px; color: var(--gray); }
+.feedback.error, .api-status.error { color: #c2410c; }
+.link { color: var(--blue); font-weight: 600; }
+
+/* Header and navigation */
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+  padding: 16px max(16px, calc((100% - 1040px) / 2));
+  background: var(--white);
+  border-bottom: 1px solid var(--line);
+}
+
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand small { display: block; color: var(--gray); }
+.brand-mark { width: 40px; height: 40px; }
+
+.nav { display: flex; gap: 4px; }
+.nav a {
+  padding: 8px 14px;
+  border-radius: 999px;
+  color: var(--gray);
+  font-weight: 600;
+  text-decoration: none;
+}
+.nav a[aria-current] { background: var(--blue-soft); color: var(--blue); }
+
+.api-status { margin: 0 0 0 auto; font-size: 14px; color: var(--gray); }
+
+@media (max-width: 600px) {
+  .api-status { margin-left: 0; width: 100%; }
+}

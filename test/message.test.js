@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildMessage, whatsappLink } from '../public/js/message.js';
-import { NICHES, findNiche } from '../public/js/niches.js';
-import { toCsv } from '../public/js/csv.js';
+import { buildMessage, whatsappLink } from '../public/shared/message.js';
+import { NICHES, findNiche } from '../public/shared/niches.js';
+import { toCsv } from '../public/shared/csv.js';
 
 const lead = { name: 'Clínica Ser', whatsapp: '5592991234567', reasons: [{ key: 'social' }] };
 

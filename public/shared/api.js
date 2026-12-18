@@ -11,10 +11,13 @@ export const api = {
   leads: ({ niche, specialty, pages }) =>
     request(`/api/leads?${new URLSearchParams({ niche, specialty, pages })}`),
 
-  setStatus: (lead, status) =>
+  contacts: () => request('/api/contacts'),
+
+  // Works for a lead from a search or for a saved contact: both have id, name, phone and niche.
+  setStatus: ({ id, name, phone, niche }, status) =>
     request('/api/contacts', {
       method: 'PUT',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ id: lead.id, status, name: lead.name, phone: lead.phone }),
+      body: JSON.stringify({ id, status, name, phone, niche }),
     }),
 };

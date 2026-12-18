@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { findLeads, planQueries } from '../src/leads.js';
-import { findNiche } from '../public/js/niches.js';
+import { findNiche } from '../public/shared/niches.js';
 
 const options = { apiKey: 'k', city: 'Manaus AM', coords: '0,0' };
 

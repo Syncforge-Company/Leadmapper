@@ -1,71 +1,77 @@
-import { api } from './api.js';
-import { toCsv } from './csv.js';
-import { buildMessage, whatsappLink } from './message.js';
-import { findNiche } from './niches.js';
+// Prospecção: search a niche, review the leads, send the first message and track the status.
 
-const $ = (id) => document.getElementById(id);
-const state = { config: null, leads: [] };
+import { api } from '../../shared/api.js';
+import { toCsv } from '../../shared/csv.js';
+import { buildMessage, whatsappLink } from '../../shared/message.js';
+import { findNiche } from '../../shared/niches.js';
 
-bindEvents();
-loadConfig();
+// Kept between visits, so going to Contatos and back does not lose the last search.
+const state = { leads: [], niche: null, specialty: 'all', pages: '1' };
+let ui = null;
 
-function bindEvents() {
-  $('niche').addEventListener('change', () => {
-    renderSpecialties();
-    updateEstimate();
-  });
-  $('specialty').addEventListener('change', updateEstimate);
-  $('pages').addEventListener('change', updateEstimate);
-  $('search-form').addEventListener('submit', search);
-  $('hide-contacted').addEventListener('change', renderLeads);
-  $('min-score').addEventListener('change', renderLeads);
-  $('export').addEventListener('click', exportCsv);
-}
+export function mount(root, { config }) {
+  const $ = (selector) => root.querySelector(selector);
+  ui = { root, $, config };
 
-async function loadConfig() {
-  try {
-    state.config = await api.config();
-  } catch {
-    setApiStatus('Não foi possível falar com o servidor', true);
-    return;
-  }
-
-  $('niche').replaceChildren(...state.config.niches.map((niche) => new Option(niche.label, niche.id)));
+  $('#niche').replaceChildren(...config.niches.map((niche) => new Option(niche.label, niche.id)));
+  $('#niche').value = state.niche ?? config.niches[0].id;
   renderSpecialties();
+  $('#specialty').value = state.specialty;
+  $('#pages').value = state.pages;
   updateEstimate();
 
-  setApiStatus(
-    state.config.configured ? 'SerpAPI configurada' : 'Defina SERP_API_KEY no .env para buscar',
-    !state.config.configured,
-  );
+  $('#niche').addEventListener('change', () => {
+    renderSpecialties();
+    rememberForm();
+  });
+  $('#specialty').addEventListener('change', rememberForm);
+  $('#pages').addEventListener('change', rememberForm);
+  $('#search-form').addEventListener('submit', search);
+  $('#hide-contacted').addEventListener('change', renderLeads);
+  $('#min-score').addEventListener('change', renderLeads);
+  $('#export').addEventListener('click', exportCsv);
+
+  if (state.leads.length) refreshContacts();
+
+  return () => {
+    ui = null;
+  };
+}
+
+function rememberForm() {
+  state.niche = ui.$('#niche').value;
+  state.specialty = ui.$('#specialty').value;
+  state.pages = ui.$('#pages').value;
+  updateEstimate();
 }
 
 function renderSpecialties() {
-  const niche = findNiche($('niche').value);
-  $('specialty').replaceChildren(
+  const niche = findNiche(ui.$('#niche').value);
+  ui.$('#specialty').replaceChildren(
     new Option('Todas as especialidades', 'all'),
     ...niche.specialties.map((specialty) => new Option(specialty, specialty)),
   );
 }
 
 function updateEstimate() {
-  const niche = findNiche($('niche').value);
-  const queries = $('specialty').value === 'all' ? niche.specialties.length : 1;
-  const searches = queries * Number($('pages').value);
-  $('estimate').textContent = `Esta busca vai usar ${searches} ${searches === 1 ? 'busca' : 'buscas'} da SerpAPI.`;
+  const niche = findNiche(ui.$('#niche').value);
+  const queries = ui.$('#specialty').value === 'all' ? niche.specialties.length : 1;
+  const searches = queries * Number(ui.$('#pages').value);
+  ui.$('#estimate').textContent = `Esta busca vai usar ${searches} ${searches === 1 ? 'busca' : 'buscas'} da SerpAPI.`;
 }
 
 async function search(event) {
   event.preventDefault();
-  const button = $('search-button');
+  const view = ui;
+  const button = view.$('#search-button');
   button.disabled = true;
   setFeedback('Buscando no Google Maps e conferindo os sites… isso pode levar um minuto.');
 
   try {
     const result = await api.leads({
-      niche: $('niche').value,
-      specialty: $('specialty').value,
-      pages: $('pages').value,
+      niche: view.$('#niche').value,
+      specialty: view.$('#specialty').value,
+      pages: view.$('#pages').value,
     });
     state.leads = result.leads;
     setFeedback(`${result.leads.length} empresas encontradas usando ${result.searchesUsed} buscas.`);
@@ -77,27 +83,39 @@ async function search(event) {
   }
 }
 
+// Statuses may have changed on the Contatos page since the last search.
+async function refreshContacts() {
+  try {
+    const contacts = await api.contacts();
+    for (const lead of state.leads) lead.contact = contacts[lead.id] ?? null;
+  } catch {
+    // Keep what we had; the list is still useful.
+  }
+  renderLeads();
+}
+
 function visibleLeads() {
-  const hideContacted = $('hide-contacted').checked;
-  const minScore = Number($('min-score').value);
+  if (!ui) return [];
+  const hideContacted = ui.$('#hide-contacted').checked;
+  const minScore = Number(ui.$('#min-score').value);
   return state.leads.filter((lead) => lead.score >= minScore && !(hideContacted && lead.contact));
 }
 
 function renderLeads() {
-  $('toolbar').hidden = state.leads.length === 0;
+  if (!ui) return;
+  ui.$('#toolbar').hidden = state.leads.length === 0;
   renderSummary();
-  $('leads').replaceChildren(...visibleLeads().map(renderLead));
+  ui.$('#leads').replaceChildren(...visibleLeads().map(renderLead));
 }
 
 function renderSummary() {
   const contacted = state.leads.filter((lead) => lead.contact).length;
-  $('summary').textContent =
+  ui.$('#summary').textContent =
     `${visibleLeads().length} de ${state.leads.length} leads na lista · ${contacted} já contatados`;
 }
 
 function renderLead(lead) {
-  const node = $('lead-template').content.firstElementChild.cloneNode(true);
-  const niche = findNiche(lead.niche);
+  const node = ui.$('#lead-template').content.firstElementChild.cloneNode(true);
   const find = (selector) => node.querySelector(selector);
 
   find('.lead-name').textContent = lead.name;
@@ -110,7 +128,6 @@ function renderLead(lead) {
 
   const score = find('.score');
   score.textContent = `${lead.score}`;
-  score.title = 'Score de oportunidade';
   score.classList.toggle('hot', lead.score >= 70);
 
   renderSite(find('.lead-site'), lead);
@@ -122,7 +139,7 @@ function renderLead(lead) {
 
   const textarea = find('textarea');
   const whatsapp = find('.whatsapp');
-  textarea.value = buildMessage(lead, niche, state.config.senderName);
+  textarea.value = buildMessage(lead, findNiche(lead.niche), ui.config.senderName);
   updateWhatsappLink(whatsapp, lead, textarea.value);
   textarea.addEventListener('input', () => updateWhatsappLink(whatsapp, lead, textarea.value));
 
@@ -146,7 +163,7 @@ function renderLead(lead) {
   else maps.remove();
 
   const status = find('.status');
-  status.replaceChildren(...state.config.statuses.map((item) => new Option(item.label, item.id)));
+  status.replaceChildren(...ui.config.statuses.map((item) => new Option(item.label, item.id)));
   status.value = lead.contact?.status ?? 'novo';
   status.addEventListener('change', () => changeStatus(lead, status.value, node));
   node.classList.toggle('contacted', Boolean(lead.contact));
@@ -198,7 +215,7 @@ async function changeStatus(lead, status, node) {
     lead.contact = contact;
     node.querySelector('.status').value = status;
     node.classList.toggle('contacted', Boolean(contact));
-    renderSummary();
+    if (ui) renderSummary();
   } catch (error) {
     setFeedback(`Não foi possível salvar o status: ${error.message}`, true);
   }
@@ -208,17 +225,13 @@ function exportCsv() {
   const blob = new Blob([`\uFEFF${toCsv(visibleLeads())}`], { type: 'text/csv;charset=utf-8' });
   const link = document.createElement('a');
   link.href = URL.createObjectURL(blob);
-  link.download = `leads-${$('niche').value}-${new Date().toLocaleDateString('sv')}.csv`;
+  link.download = `leads-${ui.$('#niche').value}-${new Date().toLocaleDateString('sv')}.csv`;
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 }
 
-function setApiStatus(text, isError = false) {
-  $('api-status').textContent = text;
-  $('api-status').classList.toggle('error', isError);
-}
-
 function setFeedback(text, isError = false) {
-  $('feedback').textContent = text;
-  $('feedback').classList.toggle('error', isError);
+  if (!ui) return;
+  ui.$('#feedback').textContent = text;
+  ui.$('#feedback').classList.toggle('error', isError);
 }

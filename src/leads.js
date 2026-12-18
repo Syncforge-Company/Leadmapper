@@ -1,6 +1,6 @@
 // Finds leads for a niche: search every query/page, drop duplicates, check sites, score and sort.
 
-import { findNiche } from '../public/js/niches.js';
+import { findNiche } from '../public/shared/niches.js';
 import { searchPlaces } from './serpapi.js';
 import { checkSite } from './site-check.js';
 import { scoreLead } from './score.js';

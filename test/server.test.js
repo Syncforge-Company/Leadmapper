@@ -22,13 +22,18 @@ after(async () => {
   await rm(dir, { recursive: true, force: true });
 });
 
-test('serves the app and its modules', async () => {
+test('serves the shell and every module as html, css and js', async () => {
   const page = await fetch(`${base}/`);
   assert.equal(page.status, 200);
   assert.match(await page.text(), /LeadMapper/);
 
-  const script = await fetch(`${base}/js/app.js`);
-  assert.match(script.headers.get('content-type'), /javascript/);
+  for (const name of ['prospeccao', 'contatos']) {
+    for (const [ext, type] of [['html', /html/], ['css', /css/], ['js', /javascript/]]) {
+      const file = await fetch(`${base}/modules/${name}/${name}.${ext}`);
+      assert.equal(file.status, 200, `${name}.${ext}`);
+      assert.match(file.headers.get('content-type'), type);
+    }
+  }
 });
 
 test('does not serve files outside public/', async () => {
@@ -53,8 +58,10 @@ test('saves, lists and clears a contact status', async () => {
     body: JSON.stringify(body),
   });
 
-  assert.equal((await put({ id: 'a', status: 'enviado', name: 'X' })).status, 200);
-  assert.equal((await (await fetch(`${base}/api/contacts`)).json()).a.status, 'enviado');
+  assert.equal((await put({ id: 'a', status: 'enviado', name: 'X', niche: 'ti' })).status, 200);
+  const saved = (await (await fetch(`${base}/api/contacts`)).json()).a;
+  assert.equal(saved.status, 'enviado');
+  assert.equal(saved.niche, 'ti');
 
   assert.equal((await put({ id: 'a', status: 'inventado' })).status, 400);
 

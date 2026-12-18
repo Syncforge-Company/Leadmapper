@@ -7,7 +7,7 @@
   <link rel="icon" href="logo.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="shared/base.css">
 </head>
 <body>
   <header class="topbar">
@@ -18,81 +18,15 @@
         <small>SyncForge · prospecção local</small>
       </div>
     </div>
+    <nav class="nav" aria-label="Páginas">
+      <a href="#prospeccao" data-module="prospeccao">Prospecção</a>
+      <a href="#contatos" data-module="contatos">Contatos</a>
+    </nav>
     <p id="api-status" class="api-status"></p>
   </header>
 
-  <main>
-    <section class="search">
-      <form id="search-form">
-        <label>
-          Nicho
-          <select id="niche" required></select>
-        </label>
-        <label>
-          Especialidade
-          <select id="specialty"></select>
-        </label>
-        <label>
-          Páginas por busca
-          <select id="pages">
-            <option value="1">1 (até 20 por busca)</option>
-            <option value="2">2 (até 40 por busca)</option>
-            <option value="3">3 (até 60 por busca)</option>
-          </select>
-        </label>
-        <button id="search-button" type="submit">Buscar leads</button>
-      </form>
-      <p id="estimate" class="hint"></p>
-    </section>
+  <main id="view"></main>
 
-    <section class="toolbar" id="toolbar" hidden>
-      <p id="summary"></p>
-      <div class="toolbar-actions">
-        <label class="check">
-          <input id="hide-contacted" type="checkbox" checked>
-          Esconder quem já foi contatado
-        </label>
-        <label>
-          Score mínimo
-          <select id="min-score">
-            <option value="0">Todos</option>
-            <option value="40">40+</option>
-            <option value="60">60+</option>
-            <option value="80">80+</option>
-          </select>
-        </label>
-        <button id="export" type="button" class="secondary">Exportar CSV</button>
-      </div>
-    </section>
-
-    <p id="feedback" class="feedback" role="status"></p>
-    <ol id="leads" class="leads"></ol>
-  </main>
-
-  <template id="lead-template">
-    <li class="lead">
-      <div class="lead-head">
-        <div>
-          <h2 class="lead-name"></h2>
-          <p class="lead-meta"></p>
-        </div>
-        <span class="score"></span>
-      </div>
-      <p class="lead-site"></p>
-      <ul class="reasons"></ul>
-      <details class="message">
-        <summary>Mensagem de abordagem</summary>
-        <textarea rows="8" aria-label="Mensagem"></textarea>
-      </details>
-      <div class="lead-actions">
-        <a class="button whatsapp" target="_blank" rel="noopener">Abrir no WhatsApp</a>
-        <button class="secondary copy" type="button">Copiar mensagem</button>
-        <a class="link maps" target="_blank" rel="noopener">Ver no Maps</a>
-        <select class="status" aria-label="Status do contato"></select>
-      </div>
-    </li>
-  </template>
-
-  <script type="module" src="js/app.js"></script>
+  <script type="module" src="shared/router.js"></script>
 </body>
 </html>

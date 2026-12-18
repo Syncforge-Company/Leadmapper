@@ -3,7 +3,7 @@
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize, sep } from 'node:path';
-import { NICHES, STATUSES } from '../public/js/niches.js';
+import { NICHES, STATUSES } from '../public/shared/niches.js';
 import { findLeads } from './leads.js';
 
 const MIME = {
@@ -86,9 +86,9 @@ export function createApp({ config, contacts, fetchImpl = fetch }) {
     'GET /api/contacts': async () => contacts.all(),
 
     'PUT /api/contacts': async (req) => {
-      const { id, status, name, phone } = await readJson(req);
+      const { id, status, name, phone, niche } = await readJson(req);
       try {
-        return { contact: await contacts.setStatus(id, { status, name, phone }) };
+        return { contact: await contacts.setStatus(id, { status, name, phone, niche }) };
       } catch (error) {
         throw new HttpError(400, error.message);
       }

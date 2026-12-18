@@ -1,0 +1,51 @@
+.contatos .totals {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+}
+
+.contatos .totals li { padding: 16px 20px; }
+.contatos .totals strong { display: block; font-size: 32px; line-height: 1.1; color: var(--blue); }
+.contatos .totals span { font-size: 14px; font-weight: 600; color: var(--gray); }
+
+.contatos .filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 16px;
+  padding: 16px 20px;
+}
+
+.contatos .filters .grow { grid-column: span 2; }
+
+.contatos input[type="search"] {
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--navy);
+}
+
+.contatos .empty { padding: 24px; text-align: center; }
+.contatos .empty p { margin: 0; }
+
+.contatos .contacts { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+
+.contatos .contact {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 20px;
+}
+
+.contatos .contact-name { margin: 0; font-size: 17px; }
+.contatos .contact-meta { margin: 2px 0 0; font-size: 14px; color: var(--gray); }
+
+@media (max-width: 600px) {
+  .contatos .filters .grow { grid-column: auto; }
+  .contatos .contact .status { width: 100%; }
+}

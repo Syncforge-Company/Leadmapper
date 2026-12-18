@@ -1,0 +1,60 @@
+.prospeccao .search { padding: 20px; }
+
+.prospeccao #search-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  align-items: end;
+  gap: 16px;
+}
+
+.prospeccao .toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 16px;
+  padding: 16px 20px;
+}
+
+.prospeccao .toolbar p { margin: 0; font-weight: 600; }
+.prospeccao .toolbar-actions { display: flex; flex-wrap: wrap; align-items: end; gap: 16px; }
+
+.prospeccao .leads { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+
+.prospeccao .lead { padding: 20px; }
+.prospeccao .lead.contacted { opacity: .7; }
+
+.prospeccao .lead-head { display: flex; justify-content: space-between; gap: 16px; }
+.prospeccao .lead-name { margin: 0; font-size: 19px; }
+.prospeccao .lead-meta,
+.prospeccao .lead-site { margin: 4px 0 0; font-size: 14px; color: var(--gray); }
+.prospeccao .lead-site a { color: var(--blue); overflow-wrap: anywhere; }
+
+.prospeccao .score {
+  flex: none;
+  align-self: start;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--blue-soft);
+  color: var(--blue);
+  font-weight: 800;
+}
+.prospeccao .score.hot { background: var(--blue); color: var(--white); }
+
+.prospeccao .reasons { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; padding: 0; list-style: none; }
+.prospeccao .reasons li { padding: 4px 10px; border-radius: 999px; background: var(--bg); font-size: 13px; }
+.prospeccao .reasons li.problem { background: var(--orange-soft); color: var(--orange); }
+
+.prospeccao .message { margin-top: 12px; }
+.prospeccao .message summary { cursor: pointer; font-weight: 600; color: var(--blue); }
+.prospeccao .message textarea { width: 100%; margin-top: 8px; resize: vertical; }
+
+.prospeccao .lead-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 16px; }
+.prospeccao .lead-actions .status { margin-left: auto; }
+.prospeccao .whatsapp { background: var(--green); }
+.prospeccao .whatsapp[aria-disabled="true"] { background: var(--line); color: var(--gray); pointer-events: none; }
+
+@media (max-width: 600px) {
+  .prospeccao .lead-actions .status { margin-left: 0; width: 100%; }
+}

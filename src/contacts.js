@@ -2,7 +2,7 @@
 
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
-import { STATUSES } from '../public/js/niches.js';
+import { STATUSES } from '../public/shared/niches.js';
 
 const VALID = new Set(STATUSES.map((status) => status.id));
 
@@ -31,13 +31,13 @@ export function createContactStore(filePath) {
   return {
     all: load,
 
-    async setStatus(id, { status, name = '', phone = '' }) {
+    async setStatus(id, { status, name = '', phone = '', niche = '' }) {
       if (!id) throw new Error('Lead sem id');
       if (!VALID.has(status)) throw new Error(`Status inválido: ${status}`);
 
       const data = await load();
       if (status === 'novo') delete data[id];
-      else data[id] = { status, name, phone, updatedAt: new Date().toISOString() };
+      else data[id] = { status, name, phone, niche, updatedAt: new Date().toISOString() };
 
       writing = writing.catch(() => {}).then(() => persist(data));
       await writing;
