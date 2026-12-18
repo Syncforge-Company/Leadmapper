@@ -1,209 +1,86 @@
-# LeadMapper Manaus
+# 🗺️ LeadMapper
 
-Sistema em PHP para prospeccao local de empresas em Manaus usando `SerpAPI` com `engine=google_maps`.
+> 🇧🇷 [Leia em português](README.pt-BR.md)
 
-O objetivo e encontrar empresas/comercios, identificar oportunidades digitais e gerar uma proposta comercial inicial para venda de:
+Local lead prospecting tool for **SyncForge**. It searches Google Maps for businesses in Manaus by niche, checks how each one shows up online, ranks them by opportunity and writes the first WhatsApp message for each lead.
 
-- landing page
-- site institucional
-- sistema simples
+![Node.js](https://img.shields.io/badge/Node.js-22+-339933?logo=nodedotjs&logoColor=white)
+![JavaScript](https://img.shields.io/badge/JavaScript-ES_modules-F7DF1E?logo=javascript&logoColor=black)
+![HTML5](https://img.shields.io/badge/HTML5-E34F26?logo=html5&logoColor=white)
+![CSS3](https://img.shields.io/badge/CSS3-1572B6?logo=css3&logoColor=white)
+![SerpAPI](https://img.shields.io/badge/SerpAPI-google__maps-2563FF)
 
-## O que o sistema faz
+![LeadMapper with sample data](docs/screenshot.jpg)
+<sub>Screenshot with sample data.</sub>
 
-- busca empresas por nome ou segmento
-- consulta dados via `SerpAPI`
-- retorna:
-  - nome
-  - telefone
-  - website
-  - endereco
-  - nota
-  - quantidade de reviews
-  - categoria
-  - score de oportunidade
-- destaca empresas sem website
-- ordena leads por score
-- gera proposta comercial automatica
-- exporta resultados em CSV
+## ✨ What it does
 
-## Stack atual
+1. **Search by niche**: lawyers, accountants, psychologists and IT companies, each split into specialties (e.g. "advogado trabalhista", "contador para MEI") to get more results than a single search.
+2. **Check the website** like a customer would: no site, a social network or link-in-bio used as the site, a site that does not open, not mobile friendly, flagged as "not secure", or missing a Google description.
+3. **Score from 0 to 100** with the reasons in plain language. Problems raise the score; a phone number, a good rating and many reviews add points.
+4. **Write the first message** per niche, opening with the main problem found. The message can be edited and opened straight in WhatsApp (mobile numbers only).
+5. **Track contacts**: each lead gets a status (new, message sent, replied, closed, discarded). Contacted leads are hidden by default, so nobody messages the same business twice. Opening WhatsApp marks the lead as "message sent".
+6. **Export CSV** of the current list (semicolon separated, opens in Excel).
 
-- `PHP` em arquivo unico
-- frontend no proprio `index.php`
-- consumo de API via backend PHP
-- `SerpAPI` como fonte principal dos dados
+## 🚀 Getting started
 
-## Estrutura
+Requires **Node.js 22+**. There are no dependencies to install.
 
-- [index.php](C:/Users/Peterson/Desktop/work/syncforge/leadmapper/index.php): aplicacao completa
-- [README.md](C:/Users/Peterson/Desktop/work/syncforge/leadmapper/README.md): documentacao do projeto
-- [.env](C:/Users/Peterson/Desktop/work/syncforge/leadmapper/.env): configuracao local da chave da API
-
-## Requisitos
-
-- PHP instalado
-- chave da `SerpAPI`
-
-## Configuracao
-
-Crie ou edite o arquivo `.env` na raiz do projeto:
-
-```env
-SERP_API_KEY=sua_chave_aqui
-MANAUS_COORDS=-3.1190,-60.0217
+```bash
+cp .env.example .env   # then set SERP_API_KEY and SENDER_NAME
+npm start              # http://127.0.0.1:3000
 ```
 
-### Variaveis
+| Variable | Required | Default | Description |
+|---|---|---|---|
+| `SERP_API_KEY` | ✅ | | SerpAPI key |
+| `SENDER_NAME` | | `Davi` | Name used in the first message |
+| `CITY` | | `Manaus AM` | Appended to every search |
+| `MAPS_COORDS` | | `-3.1190,-60.0217` | Map center for the search |
+| `PORT` / `HOST` | | `3000` / `127.0.0.1` | Server address |
 
-- `SERP_API_KEY`
-  - chave da SerpAPI
-- `MANAUS_COORDS`
-  - coordenadas base usadas na busca
-  - padrao atual: `-3.1190,-60.0217`
-
-## Como rodar
-
-Na pasta do projeto:
-
-```powershell
-composer dev
+```bash
+npm run dev   # restarts on file changes
+npm test      # node:test, no network needed
 ```
 
-Esse comando inicia o servidor em background e retorna imediatamente, evitando timeout em processos longos.
+## 💸 SerpAPI usage
 
-Para parar o servidor:
+Every specialty × page is one SerpAPI search. The app shows how many searches a run will use before you click **Buscar leads**. Searching "all specialties" of a niche with 1 page uses 3 to 5 searches.
 
-```powershell
-composer dev:stop
+## 🧱 Project structure
+
+```
+server.js              entry point
+src/
+  config.js            .env and settings
+  server.js            HTTP server: static files + JSON API
+  leads.js             search → dedupe → site check → score
+  serpapi.js           Google Maps search via SerpAPI
+  site-check.js        website checks
+  score.js             score and reasons
+  contacts.js          contact status saved in data/contacts.json
+public/
+  index.html, styles.css
+  js/app.js            UI
+  js/api.js            API calls
+  js/niches.js         niches, specialties, statuses (shared with the server)
+  js/message.js        first message and WhatsApp link (shared with tests)
+  js/csv.js            CSV export
+test/                  node:test suites
 ```
 
-Alternativa sem Composer:
+### API
 
-```powershell
-php -S localhost:8000 -t .
-```
+| Method | Route | Description |
+|---|---|---|
+| `GET` | `/api/config` | Niches, statuses and whether the key is set |
+| `GET` | `/api/leads?niche=&specialty=&pages=` | Runs a search (`specialty=all` for every specialty, `pages` 1–3) |
+| `GET` | `/api/contacts` | Saved contact statuses |
+| `PUT` | `/api/contacts` | `{ id, status, name, phone }`; status `novo` clears it |
 
-Depois abra no navegador:
+## 📝 Notes
 
-```txt
-http://localhost:8000/index.php
-```
-
-## Como funciona a busca
-
-Quando voce pesquisa:
-
-- se digitar um termo, o sistema busca algo como:
-  - `"<sua busca> em Manaus AM"`
-- a consulta vai para:
-  - `SerpAPI`
-  - `engine=google_maps`
-
-O backend recebe os resultados em `local_results`, calcula um score e manda para o frontend.
-
-## Busca textual e filtros locais
-
-- os campos digitaveis aceitam busca parcial
-- a comparacao ignora maiusculas/minusculas
-- a comparacao ignora acentos
-- o filtro local tenta tolerar pequenos erros de digitacao
-- bairros com variacoes como `II` e `2` passam a combinar entre si
-
-Exemplos:
-
-- `coro` encontra `Coroado`
-- `adrianopolis` encontra `Adrianópolis`
-- `coroado 2` encontra `Coroado II`
-
-## Regra atual de score
-
-O score e calculado no backend com a logica:
-
-- `+50` se nao possui website
-- `+20` se possui telefone
-- `+20` se nota for `>= 4.3`
-- `+10` se reviews forem `>= 20`
-
-Depois disso:
-
-- os leads sao ordenados do maior para o menor score
-- o frontend destaca visualmente os mais quentes
-
-## Fluxo da interface
-
-### Aba `Empresas`
-
-- exibe resultados da busca
-- mostra score
-- mostra nota
-- mostra reviews
-- destaca `Sem site`
-- destaca `Lead quente`
-
-### Aba `Proposta`
-
-- permite gerar uma proposta comercial inicial
-- usa os dados do lead retornado pela busca
-- gera texto comercial para abordagem
-
-### Aba `API Google`
-
-- hoje funciona mais como area informativa
-- o sistema ja foi adaptado para `SerpAPI`, entao esse texto pode ser revisado depois se quiser deixar 100% coerente com a implementacao atual
-
-## Exportacao CSV
-
-O CSV exporta:
-
-- nome
-- categoria
-- telefone
-- endereco
-- website
-- avaliacao
-- reviews
-- score
-- objetivo
-- abordagem
-
-## Observacoes importantes
-
-- o projeto esta monolitico em `index.php`
-- isso facilita deploy simples, mas dificulta manutencao no longo prazo
-- a leitura do `.env` ja foi implementada diretamente no PHP
-- o frontend usa controle de estado com `hidden`
-- foi adicionado:
-
-```css
-[hidden] {
-  display: none !important;
-}
-```
-
-isso evita problemas visuais de loading e cards aparecendo juntos
-
-## Possiveis proximos passos
-
-- revisar a aba informativa para refletir `SerpAPI` em vez de Google Places
-- criar filtro `somente sem site`
-- ajustar score com mais criterios
-- separar backend, HTML, CSS e JavaScript
-- persistir leads em banco de dados
-- adicionar login e historico de prospeccao
-
-## Desenvolvimento
-
-Para validar sintaxe do PHP:
-
-```powershell
-php -l index.php
-```
-
-## Resumo
-
-Hoje o sistema funciona como:
-
-- buscador local de empresas em Manaus
-- detector de empresas com baixa presenca digital
-- priorizador de leads por oportunidade
-- gerador inicial de proposta comercial
+- Contact statuses live in `data/contacts.json` on the machine running the server. If several people prospect, run one shared instance or share that file.
+- The site check reads only the first page of each website, with a 6-second timeout.
+- Messages never promise results. Pages for lawyers and psychologists must follow OAB and CFP advertising rules.
