@@ -5,6 +5,8 @@ import { readFile } from 'node:fs/promises';
 import { extname, join, normalize, sep } from 'node:path';
 import { NICHES, STATUSES } from '../public/shared/niches.js';
 import { findLeads } from './leads.js';
+import { createAi } from './ai/index.js';
+import { PREVIEW_CSP, readPreview } from './ai/previews.js';
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -31,7 +33,7 @@ async function readJson(req) {
   let raw = '';
   for await (const chunk of req) {
     raw += chunk;
-    if (raw.length > 10_000) throw new HttpError(413, 'Corpo da requisição muito grande');
+    if (raw.length > 50_000) throw new HttpError(413, 'Corpo da requisição muito grande');
   }
   try {
     return JSON.parse(raw || '{}');
@@ -54,10 +56,32 @@ async function serveStatic(res, publicDir, pathname) {
   }
 }
 
+// AI routes: configuration problems are the user's to fix (400), API failures are upstream (502).
+function aiRoute(task) {
+  return async (req) => {
+    const { lead } = await readJson(req);
+    try {
+      return await task(lead);
+    } catch (error) {
+      throw new HttpError(/^(Claude API|SerpAPI)/.test(error.message) ? 502 : 400, error.message);
+    }
+  };
+}
+
+async function servePreview(res, dir, fileName) {
+  const body = await readPreview(dir, fileName);
+  if (!body) throw new HttpError(404, 'Prévia não encontrada');
+  res.writeHead(200, { 'content-type': MIME['.html'], 'content-security-policy': PREVIEW_CSP });
+  res.end(body);
+}
+
 export function createApp({ config, contacts, fetchImpl = fetch }) {
+  const ai = createAi({ config, fetchImpl });
+
   const routes = {
     'GET /api/config': async () => ({
       configured: Boolean(config.apiKey),
+      aiConfigured: Boolean(config.anthropicKey),
       senderName: config.senderName,
       niches: NICHES,
       statuses: STATUSES,
@@ -85,6 +109,10 @@ export function createApp({ config, contacts, fetchImpl = fetch }) {
 
     'GET /api/contacts': async () => contacts.all(),
 
+    'POST /api/ai/message': aiRoute(ai.message),
+    'POST /api/ai/preview': aiRoute(ai.preview),
+    'POST /api/ai/site-prompt': aiRoute(ai.sitePrompt),
+
     'PUT /api/contacts': async (req) => {
       const { id, status, name, phone, niche } = await readJson(req);
       try {
@@ -103,6 +131,9 @@ export function createApp({ config, contacts, fetchImpl = fetch }) {
       if (route) return sendJson(res, 200, await route(req, url));
       if (url.pathname.startsWith('/api/')) throw new HttpError(404, 'Rota não encontrada');
       if (req.method !== 'GET') throw new HttpError(405, 'Método não permitido');
+      if (url.pathname.startsWith('/previews/')) {
+        return await servePreview(res, config.previewsDir, url.pathname.slice('/previews/'.length));
+      }
       await serveStatic(res, config.publicDir, url.pathname);
     } catch (error) {
       const status = error.status ?? 500;

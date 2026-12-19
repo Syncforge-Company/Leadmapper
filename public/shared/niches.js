@@ -1,4 +1,5 @@
-// Shared by the server (search) and the browser (filters and messages).
+// Shared by the server (search and AI prompts) and the browser (filters and messages).
+// `rules` are the advertising limits of each profession, applied to everything the AI writes.
 
 export const NICHES = [
   {
@@ -14,6 +15,10 @@ export const NICHES = [
     pitch:
       'Hoje muita gente pesquisa "advogado em Manaus" no Google, e até pergunta para IAs, antes de escolher um escritório. ' +
       'A gente ajuda escritórios a serem encontrados ali, com uma página profissional e dentro das normas da OAB.',
+    rules:
+      'Publicidade da advocacia (OAB): tom informativo e sóbrio; sem promessa de resultado; sem preços ou honorários; ' +
+      'sem "o melhor", comparações ou chamadas para captar clientes; sem depoimentos de clientes; ' +
+      'mostrar o número de inscrição na OAB ("OAB/AM nº a preencher" se não estiver nos dados).',
   },
   {
     id: 'contadores',
@@ -22,6 +27,9 @@ export const NICHES = [
     pitch:
       'Hoje quem abre empresa ou é MEI pesquisa "contador em Manaus" no Google antes de escolher. ' +
       'A gente ajuda escritórios de contabilidade a serem encontrados ali, com uma página profissional e o perfil do Google bem organizado.',
+    rules:
+      'Ética contábil (CFC): mostrar o registro no CRC ("CRC/AM a preencher" se não estiver nos dados); ' +
+      'sem promessa de pagar menos imposto ou de resultado financeiro.',
   },
   {
     id: 'psicologos',
@@ -30,6 +38,9 @@ export const NICHES = [
     pitch:
       'Hoje muita gente pesquisa "psicólogo em Manaus" ou terapia online no Google antes de agendar. ' +
       'A gente ajuda psicólogos a serem encontrados ali, com uma página profissional e dentro das normas do CFP.',
+    rules:
+      'Publicidade em psicologia (CFP): mostrar o número do CRP ("CRP a preencher" se não estiver nos dados); ' +
+      'sem promessa de cura ou de resultado; sem depoimentos de pacientes; tom acolhedor e sóbrio.',
   },
   {
     id: 'ti',
@@ -43,6 +54,7 @@ export const NICHES = [
     pitch:
       'Quando o computador, a rede ou as câmeras dão problema, a empresa pesquisa no Google e liga para quem aparece. ' +
       'A gente ajuda empresas de TI a serem encontradas ali, com uma página profissional e o perfil do Google bem organizado.',
+    rules: 'Sem prometer prazos de atendimento, garantias ou certificações que não estejam nos dados.',
   },
 ];
 
