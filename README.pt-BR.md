@@ -15,7 +15,7 @@ Ferramenta de prospecção local da **SyncForge**. Busca empresas de Manaus no G
 
 ## ✨ O que ele faz
 
-1. **Busca por nicho**: advogados, contadores, psicólogos e empresas de TI, cada um dividido em especialidades (ex.: "advogado trabalhista", "contador para MEI") para trazer mais resultados do que uma busca só.
+1. **Busca por nicho**: 20 nichos em 7 grupos (profissionais liberais, saúde, beleza e bem-estar, serviços técnicos, imóveis e construção, educação, eventos e pets), cada um dividido em especialidades (ex.: "advogado trabalhista", "contador para MEI") para trazer mais resultados do que uma busca só. Cada nicho tem o próprio discurso de mensagem e as regras de publicidade do conselho da profissão (OAB, CFC, CFP, CFO, CRN, CREFITO, CRECI, CAU, CRMV...).
 2. **Confere o site** como um cliente faria: sem site, rede social ou link de bio usado como site, site que não abre, não adaptado para celular, marcado como "não seguro" ou sem descrição para o Google.
 3. **Dá um score de 0 a 100** com os motivos em linguagem simples. Problemas aumentam o score; telefone, nota boa e muitas avaliações somam pontos.
 4. **Escreve a primeira mensagem** por nicho, abrindo com o principal problema encontrado. Dá para editar a mensagem e abrir direto no WhatsApp (só para celulares).
@@ -28,6 +28,15 @@ Ferramenta de prospecção local da **SyncForge**. Busca empresas de Manaus no G
 
    A IA usa só dados públicos do negócio e segue as regras de publicidade de cada profissão (OAB, CFC, CFP). Ela nunca inventa depoimentos, números ou preços.
 8. **Página de Contatos**: todos que já foram contatados, com o total por status e filtros por status, nicho e nome. Voltar um contato para "Novo" devolve ele para a lista de prospecção.
+9. **Dashboard** (página inicial): para os últimos 7, 30 ou 90 dias ou todo o período, comparado com o período anterior:
+   - indicadores: leads encontrados, leads contatados, taxa de resposta, fechados, buscas da SerpAPI e chamadas de IA;
+   - gráfico de atividade por dia (contatados e respostas), com visão em tabela;
+   - funil de conversão, situação atual dos contatos e resultado por nicho;
+   - histórico de buscas e últimas mudanças de status.
+
+   Cada busca, mudança de status e chamada de IA fica salva em `data/events.jsonl`. Contatos salvos antes desse histórico existir contam pela data da última atualização.
+
+![Dashboard com dados de exemplo](docs/dashboard.jpg)
 
 ![Página de Contatos com dados de exemplo](docs/contatos.jpg)
 
@@ -76,6 +85,8 @@ src/
   site-check.js        verificação dos sites
   score.js             score e motivos
   contacts.js          status dos contatos em data/contacts.json
+  events.js            histórico de buscas, mudanças de status e chamadas de IA (data/events.jsonl)
+  dashboard.js         números da página Dashboard, calculados a partir do histórico
   ai/
     claude.js          cliente da Claude API (Messages)
     lead-context.js    valida o lead e organiza os dados públicos dele
@@ -83,15 +94,17 @@ src/
     previews.js        salva as prévias e serve sem scripts
     index.js           as três tarefas de IA
 public/
-  index.html           casca: topo, menu e área da página
+  index.html           casca: menu lateral e área da página
   shared/
-    base.css           cores, campos, botões, topo e cards
-    router.js          carrega um módulo por página (#prospeccao, #contatos)
+    base.css           cores, campos, botões, menu lateral e cards
+    router.js          carrega um módulo por página (#dashboard, #prospeccao, #contatos)
+    dom.js             listas de nichos agrupadas para os campos de seleção
     api.js             chamadas à API
     niches.js          nichos, especialidades e status (compartilhado com o servidor)
     message.js         primeira mensagem e link do WhatsApp (compartilhado com os testes)
     csv.js             exportação CSV
   modules/
+    dashboard/         dashboard.html, dashboard.css, dashboard.js
     prospeccao/        prospeccao.html, prospeccao.css, prospeccao.js
     contatos/          contatos.html, contatos.css, contatos.js
 test/                  testes com node:test
@@ -108,6 +121,7 @@ Crie `public/modules/<nome>/` com `<nome>.html`, `<nome>.css` e `<nome>.js`, adi
 | `GET` | `/api/config` | Nichos, status e se a chave está configurada |
 | `GET` | `/api/leads?niche=&specialty=&pages=` | Faz a busca (`specialty=all` para todas, `pages` de 1 a 3) |
 | `GET` | `/api/contacts` | Status de contato salvos |
+| `GET` | `/api/dashboard?days=` | Dados do dashboard para 7, 30 ou 90 dias (qualquer outro valor: todo o período) |
 | `PUT` | `/api/contacts` | `{ id, status, name, phone, niche }`; o status `novo` apaga o registro |
 | `POST` | `/api/ai/message` | `{ lead }` → `{ text }` |
 | `POST` | `/api/ai/preview` | `{ lead }` → `{ url }` |

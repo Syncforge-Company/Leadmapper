@@ -15,7 +15,7 @@ Local lead prospecting tool for **SyncForge**. It searches Google Maps for busin
 
 ## ✨ What it does
 
-1. **Search by niche**: lawyers, accountants, psychologists and IT companies, each split into specialties (e.g. "advogado trabalhista", "contador para MEI") to get more results than a single search.
+1. **Search by niche**: 20 niches in 7 groups (liberal professions, health, beauty and wellness, technical services, real estate and construction, education, events and pets), each split into specialties (e.g. "advogado trabalhista", "contador para MEI") to get more results than a single search. Each niche has its own message pitch and the advertising rules of its professional council (OAB, CFC, CFP, CFO, CRN, CREFITO, CRECI, CAU, CRMV...).
 2. **Check the website** like a customer would: no site, a social network or link-in-bio used as the site, a site that does not open, not mobile friendly, flagged as "not secure", or missing a Google description.
 3. **Score from 0 to 100** with the reasons in plain language. Problems raise the score; a phone number, a good rating and many reviews add points.
 4. **Write the first message** per niche, opening with the main problem found. The message can be edited and opened straight in WhatsApp (mobile numbers only).
@@ -28,6 +28,15 @@ Local lead prospecting tool for **SyncForge**. It searches Google Maps for busin
 
    The AI only uses public data about the business and follows each profession's advertising rules (OAB, CFC, CFP). It never invents testimonials, numbers or prices.
 8. **Contatos page**: everyone already contacted, with totals per status and filters by status, niche and name. Setting a contact back to "Novo" returns it to the prospecting list.
+9. **Dashboard** (start page): for the last 7, 30 or 90 days or all time, compared with the previous period:
+   - KPIs: leads found, leads contacted, reply rate, closed, SerpAPI searches and AI calls;
+   - daily activity chart (contacted and replies), with a table view;
+   - conversion funnel, current contact status and results per niche;
+   - search history and recent status changes.
+
+   Every search, status change and AI call is saved in `data/events.jsonl`. Contacts saved before this history existed are counted from their last update.
+
+![Dashboard with sample data](docs/dashboard.jpg)
 
 ![Contatos page with sample data](docs/contatos.jpg)
 
@@ -76,6 +85,8 @@ src/
   site-check.js        website checks
   score.js             score and reasons
   contacts.js          contact status saved in data/contacts.json
+  events.js            history of searches, status changes and AI calls (data/events.jsonl)
+  dashboard.js         numbers of the Dashboard page, built from the history
   ai/
     claude.js          Claude Messages API client
     lead-context.js    validates the lead and formats its public data
@@ -83,15 +94,17 @@ src/
     previews.js        saves previews and serves them without scripts
     index.js           the three AI tasks
 public/
-  index.html           shell: header, menu and the page area
+  index.html           shell: sidebar menu and the page area
   shared/
-    base.css           colors, controls, header and cards
-    router.js          loads one module per page (#prospeccao, #contatos)
+    base.css           colors, controls, sidebar and cards
+    router.js          loads one module per page (#dashboard, #prospeccao, #contatos)
+    dom.js             niche lists grouped for the selects
     api.js             API calls
     niches.js          niches, specialties, statuses (shared with the server)
     message.js         first message and WhatsApp link (shared with tests)
     csv.js             CSV export
   modules/
+    dashboard/         dashboard.html, dashboard.css, dashboard.js
     prospeccao/        prospeccao.html, prospeccao.css, prospeccao.js
     contatos/          contatos.html, contatos.css, contatos.js
 test/                  node:test suites
@@ -108,6 +121,7 @@ Create `public/modules/<name>/` with `<name>.html`, `<name>.css` and `<name>.js`
 | `GET` | `/api/config` | Niches, statuses and whether the key is set |
 | `GET` | `/api/leads?niche=&specialty=&pages=` | Runs a search (`specialty=all` for every specialty, `pages` 1–3) |
 | `GET` | `/api/contacts` | Saved contact statuses |
+| `GET` | `/api/dashboard?days=` | Dashboard data for 7, 30 or 90 days (anything else: all time) |
 | `PUT` | `/api/contacts` | `{ id, status, name, phone, niche }`; status `novo` clears it |
 | `POST` | `/api/ai/message` | `{ lead }` → `{ text }` |
 | `POST` | `/api/ai/preview` | `{ lead }` → `{ url }` |

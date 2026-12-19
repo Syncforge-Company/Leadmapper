@@ -20,6 +20,8 @@ export const api = {
 
   contacts: () => request('/api/contacts'),
 
+  dashboard: (days) => request(`/api/dashboard?days=${days}`),
+
   ai: {
     message: (lead) => post('/api/ai/message', { lead }),
     preview: (lead) => post('/api/ai/preview', { lead }),

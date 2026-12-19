@@ -10,22 +10,36 @@
   <link rel="stylesheet" href="shared/base.css">
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand">
-      <img class="brand-mark" src="logo.svg" alt="SyncForge" width="40" height="40">
-      <div>
-        <strong>LeadMapper</strong>
-        <small>SyncForge · prospecção local</small>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <img class="brand-mark" src="logo.svg" alt="SyncForge" width="36" height="36">
+        <div>
+          <strong>LeadMapper</strong>
+          <small>SyncForge</small>
+        </div>
       </div>
-    </div>
-    <nav class="nav" aria-label="Páginas">
-      <a href="#prospeccao" data-module="prospeccao">Prospecção</a>
-      <a href="#contatos" data-module="contatos">Contatos</a>
-    </nav>
-    <p id="api-status" class="api-status"></p>
-  </header>
 
-  <main id="view"></main>
+      <nav class="nav" aria-label="Páginas">
+        <a href="#dashboard" data-module="dashboard">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+          Dashboard
+        </a>
+        <a href="#prospeccao" data-module="prospeccao">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a8 8 0 1 0 16 0a8 8 0 1 0-16 0"/><path d="m21 21-4.3-4.3"/></svg>
+          Prospecção
+        </a>
+        <a href="#contatos" data-module="contatos">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><path d="M5 7a4 4 0 1 0 8 0a4 4 0 1 0-8 0"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          Contatos
+        </a>
+      </nav>
+
+      <ul id="api-status" class="api-status" aria-label="Integrações"></ul>
+    </aside>
+
+    <main id="view"></main>
+  </div>
 
   <script type="module" src="shared/router.js"></script>
 </body>

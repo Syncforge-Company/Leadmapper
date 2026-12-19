@@ -15,6 +15,7 @@ export const config = {
   aiModel: process.env.AI_MODEL ?? 'claude-haiku-5-5',
   aiPreviewModel: process.env.AI_PREVIEW_MODEL ?? 'claude-sonnet-5-5',
   contactsFile: fileURLToPath(new URL('../data/contacts.json', import.meta.url)),
+  eventsFile: fileURLToPath(new URL('../data/events.jsonl', import.meta.url)),
   previewsDir: fileURLToPath(new URL('../data/previews', import.meta.url)),
   publicDir: fileURLToPath(new URL('../public', import.meta.url)),
 };

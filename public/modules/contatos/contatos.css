@@ -19,6 +19,7 @@
 }
 
 .contatos .filters .grow { grid-column: span 2; }
+.contatos .filters select { width: 100%; min-width: 0; }
 
 .contatos input[type="search"] {
   min-height: 44px;

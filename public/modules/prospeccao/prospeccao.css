@@ -6,6 +6,7 @@
   align-items: end;
   gap: 16px;
 }
+.prospeccao #search-form select { width: 100%; min-width: 0; }
 
 .prospeccao .toolbar {
   display: flex;

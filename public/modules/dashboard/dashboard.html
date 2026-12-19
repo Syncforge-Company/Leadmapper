@@ -1,0 +1,73 @@
+<section class="dashboard">
+  <div class="dash-head">
+    <div>
+      <h1>Dashboard</h1>
+      <p id="period-label" class="hint"></p>
+    </div>
+    <div class="periods" role="group" aria-label="Período">
+      <button type="button" data-days="7">7 dias</button>
+      <button type="button" data-days="30">30 dias</button>
+      <button type="button" data-days="90">90 dias</button>
+      <button type="button" data-days="0">Tudo</button>
+    </div>
+  </div>
+
+  <p id="feedback" class="feedback" role="status"></p>
+
+  <div id="empty" class="empty card" hidden>
+    <p><strong>Ainda não há histórico.</strong></p>
+    <p class="hint">
+      Os números aparecem aqui depois da primeira busca na
+      <a class="link" href="#prospeccao">Prospecção</a> e dos primeiros contatos.
+    </p>
+  </div>
+
+  <div id="content">
+    <ul id="kpis" class="kpis" aria-label="Indicadores"></ul>
+
+    <div class="grid">
+      <article class="card panel wide">
+        <header class="panel-head">
+          <h2>Atividade por dia</h2>
+          <ul class="legend">
+            <li><span class="key s1"></span>Leads contatados</li>
+            <li><span class="key s2"></span>Respostas</li>
+          </ul>
+        </header>
+        <div id="daily" class="daily"></div>
+        <details class="table-view">
+          <summary>Ver em tabela</summary>
+          <div class="scroll"><table id="daily-table"></table></div>
+        </details>
+      </article>
+
+      <article class="card panel">
+        <header class="panel-head"><h2>Funil de conversão</h2></header>
+        <ol id="funnel" class="bars"></ol>
+        <p class="hint">Dos leads contatados no período, quantos responderam e quantos fecharam até hoje.</p>
+      </article>
+
+      <article class="card panel">
+        <header class="panel-head"><h2>Situação dos contatos hoje</h2></header>
+        <div id="status-now"></div>
+      </article>
+
+      <article class="card panel wide">
+        <header class="panel-head"><h2>Por nicho</h2></header>
+        <ol id="by-niche" class="bars"></ol>
+      </article>
+
+      <article class="card panel wide">
+        <header class="panel-head"><h2>Histórico de buscas</h2></header>
+        <div class="scroll"><table id="searches"></table></div>
+      </article>
+
+      <article class="card panel wide">
+        <header class="panel-head"><h2>Atividade recente</h2></header>
+        <ol id="activity" class="activity"></ol>
+      </article>
+    </div>
+  </div>
+
+  <div id="tooltip" class="tooltip" role="tooltip" hidden></div>
+</section>
