@@ -6,6 +6,8 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createApp } from '../src/server.js';
 import { createContactStore } from '../src/contacts.js';
+import { NICHES } from '../public/shared/niches.js';
+import { createEventLog } from '../src/events.js';
 
 const dir = await mkdtemp(join(tmpdir(), 'leadmapper-'));
 const config = {
@@ -14,7 +16,8 @@ const config = {
   previewsDir: join(dir, 'previews'),
   publicDir: fileURLToPath(new URL('../public', import.meta.url)),
 };
-const app = createApp({ config, contacts: createContactStore(join(dir, 'contacts.json')) });
+const events = createEventLog(null);
+const app = createApp({ config, events, contacts: createContactStore(join(dir, 'contacts.json')) });
 await new Promise((resolve) => app.listen(0, '127.0.0.1', resolve));
 const base = `http://127.0.0.1:${app.address().port}`;
 
@@ -45,7 +48,7 @@ test('does not serve files outside public/', async () => {
 test('config reports a missing key and searches explain why they fail', async () => {
   const configResponse = await (await fetch(`${base}/api/config`)).json();
   assert.equal(configResponse.configured, false);
-  assert.equal(configResponse.niches.length, 4);
+  assert.equal(configResponse.niches.length, NICHES.length);
 
   const search = await fetch(`${base}/api/leads?niche=ti`);
   assert.equal(search.status, 400);
@@ -85,4 +88,17 @@ test('saves, lists and clears a contact status', async () => {
 
   await put({ id: 'a', status: 'novo' });
   assert.deepEqual(await (await fetch(`${base}/api/contacts`)).json(), {});
+
+  const history = await events.all();
+  assert.deepEqual(history.map((event) => `${event.from}>${event.to}`), ['novo>enviado', 'enviado>novo']);
+});
+
+test('dashboard answers with kpis, series and lists', async () => {
+  const response = await fetch(`${base}/api/dashboard?days=7`);
+  assert.equal(response.status, 200);
+  const body = await response.json();
+  assert.equal(body.period.days, 7);
+  assert.equal(body.daily.length, 7);
+  assert.ok(Array.isArray(body.funnel) && Array.isArray(body.searches) && Array.isArray(body.activity));
+  assert.equal((await (await fetch(`${base}/api/dashboard?days=5`)).json()).period.days, null);
 });

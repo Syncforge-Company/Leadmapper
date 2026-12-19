@@ -4,6 +4,8 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize, sep } from 'node:path';
 import { NICHES, STATUSES } from '../public/shared/niches.js';
+import { buildDashboard } from './dashboard.js';
+import { createEventLog } from './events.js';
 import { findLeads } from './leads.js';
 import { createAi } from './ai/index.js';
 import { PREVIEW_CSP, readPreview } from './ai/previews.js';
@@ -75,8 +77,8 @@ async function servePreview(res, dir, fileName) {
   res.end(body);
 }
 
-export function createApp({ config, contacts, fetchImpl = fetch }) {
-  const ai = createAi({ config, fetchImpl });
+export function createApp({ config, contacts, events = createEventLog(null), fetchImpl = fetch }) {
+  const ai = createAi({ config, events, fetchImpl });
 
   const routes = {
     'GET /api/config': async () => ({
@@ -101,6 +103,18 @@ export function createApp({ config, contacts, fetchImpl = fetch }) {
         const result = await findLeads(search, { ...config, fetchImpl });
         const contacted = await contacts.all();
         result.leads = result.leads.map((lead) => ({ ...lead, contact: contacted[lead.id] ?? null }));
+
+        const scores = result.leads.map((lead) => lead.score);
+        await events.append({
+          type: 'search',
+          niche: search.nicheId,
+          specialty: search.specialty,
+          pages,
+          searchesUsed: result.searchesUsed,
+          leads: scores.length,
+          hot: scores.filter((score) => score >= 70).length,
+          avgScore: scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : 0,
+        });
         return result;
       } catch (error) {
         throw new HttpError(error.message.startsWith('SerpAPI') ? 502 : 400, error.message);
@@ -109,17 +123,31 @@ export function createApp({ config, contacts, fetchImpl = fetch }) {
 
     'GET /api/contacts': async () => contacts.all(),
 
+    'GET /api/dashboard': async (req, url) => {
+      const days = Number(url.searchParams.get('days'));
+      return buildDashboard({
+        events: await events.all(),
+        contacts: await contacts.all(),
+        days: [7, 30, 90].includes(days) ? days : null,
+        niches: NICHES,
+      });
+    },
+
     'POST /api/ai/message': aiRoute(ai.message),
     'POST /api/ai/preview': aiRoute(ai.preview),
     'POST /api/ai/site-prompt': aiRoute(ai.sitePrompt),
 
     'PUT /api/contacts': async (req) => {
       const { id, status, name, phone, niche } = await readJson(req);
+      const before = (await contacts.all())[id]?.status ?? 'novo';
+      let contact;
       try {
-        return { contact: await contacts.setStatus(id, { status, name, phone, niche }) };
+        contact = await contacts.setStatus(id, { status, name, phone, niche });
       } catch (error) {
         throw new HttpError(400, error.message);
       }
+      if (before !== status) await events.append({ type: 'status', id, name, niche, from: before, to: status });
+      return { contact };
     },
   };
 
