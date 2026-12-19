@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { checkSite, inspectHtml, isSocialOnly, normalizeUrl } from '../src/site-check.js';
+import { checkSite, inspectHtml, isSocialOnly, normalizeUrl, visibleText } from '../src/site-check.js';
 
 const fakeFetch = (html, { ok = true, url } = {}) => async (requested) => ({
   ok,
@@ -25,8 +25,13 @@ test('treats social networks and link-in-bio pages as "no real site"', () => {
 test('reads title, viewport and description from html', () => {
   const html = `<title> Escritório </title><meta name="viewport" content="width=device-width">
     <meta name="description" content="Advocacia em Manaus">`;
-  assert.deepEqual(inspectHtml(html), { title: 'Escritório', hasViewport: true, hasDescription: true });
-  assert.deepEqual(inspectHtml('<meta name="description" content="">'), { title: '', hasViewport: false, hasDescription: false });
+  assert.deepEqual(inspectHtml(html), { title: 'Escritório', hasViewport: true, hasDescription: true, excerpt: 'Escritório' });
+  assert.deepEqual(inspectHtml('<meta name="description" content="">'), { title: '', hasViewport: false, hasDescription: false, excerpt: '' });
+});
+
+test('extracts the visible text of a page without scripts or styles', () => {
+  const html = '<style>p{}</style><h1>Contábil&nbsp;Norte</h1><script>alert(1)</script><p>MEI &amp; empresas</p>';
+  assert.equal(visibleText(html), 'Contábil Norte MEI & empresas');
 });
 
 test('checkSite classifies missing, social, broken and working sites', async () => {

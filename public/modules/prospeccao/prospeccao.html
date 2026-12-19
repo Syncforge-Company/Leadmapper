@@ -22,6 +22,7 @@
       <button id="search-button" type="submit">Buscar leads</button>
     </form>
     <p id="estimate" class="hint"></p>
+    <p id="ai-off" class="hint" hidden>A IA está desligada. Defina ANTHROPIC_API_KEY no .env para gerar mensagens, prévias e prompts.</p>
   </div>
 
   <div class="toolbar card" id="toolbar" hidden>
@@ -61,6 +62,20 @@
       <details class="message">
         <summary>Mensagem de abordagem</summary>
         <textarea rows="8" aria-label="Mensagem"></textarea>
+      </details>
+      <div class="ai">
+        <span class="ai-label">IA</span>
+        <button class="secondary ai-message" type="button">Reescrever mensagem</button>
+        <button class="secondary ai-preview" type="button">Gerar prévia do site</button>
+        <a class="link preview-open" target="_blank" rel="noopener" hidden>Abrir prévia</a>
+        <a class="link preview-download" hidden>Baixar HTML</a>
+        <button class="secondary ai-site-prompt" type="button">Prompt para construir o site</button>
+      </div>
+      <p class="ai-error" role="status"></p>
+      <details class="site-prompt" hidden>
+        <summary>Prompt para construir o site</summary>
+        <textarea rows="12" readonly aria-label="Prompt para construir o site"></textarea>
+        <button class="secondary copy-site-prompt" type="button">Copiar prompt</button>
       </details>
       <div class="lead-actions">
         <a class="button whatsapp" target="_blank" rel="noopener">Abrir no WhatsApp</a>

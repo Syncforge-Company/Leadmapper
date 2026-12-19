@@ -1,6 +1,6 @@
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -11,6 +11,7 @@ const dir = await mkdtemp(join(tmpdir(), 'leadmapper-'));
 const config = {
   apiKey: '',
   senderName: 'Davi',
+  previewsDir: join(dir, 'previews'),
   publicDir: fileURLToPath(new URL('../public', import.meta.url)),
 };
 const app = createApp({ config, contacts: createContactStore(join(dir, 'contacts.json')) });
@@ -49,6 +50,23 @@ test('config reports a missing key and searches explain why they fail', async ()
   const search = await fetch(`${base}/api/leads?niche=ti`);
   assert.equal(search.status, 400);
   assert.match((await search.json()).error, /SERP_API_KEY/);
+});
+
+test('AI routes explain a missing key and previews are served locked down', async () => {
+  const response = await fetch(`${base}/api/ai/message`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ lead: { id: 'a', niche: 'ti', name: 'X' } }),
+  });
+  assert.equal(response.status, 400);
+  assert.match((await response.json()).error, /ANTHROPIC_API_KEY/);
+
+  await mkdir(config.previewsDir, { recursive: true });
+  await writeFile(join(config.previewsDir, 'teste-1234abcd.html'), '<!DOCTYPE html><html></html>');
+  const preview = await fetch(`${base}/previews/teste-1234abcd.html`);
+  assert.equal(preview.status, 200);
+  assert.match(preview.headers.get('content-security-policy'), /sandbox/);
+  assert.equal((await fetch(`${base}/previews/..%2F..%2Fpackage.json`)).status, 404);
 });
 
 test('saves, lists and clears a contact status', async () => {

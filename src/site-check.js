@@ -42,7 +42,19 @@ export function inspectHtml(html) {
     title,
     hasViewport: /<meta[^>]+name=["']viewport["']/i.test(html),
     hasDescription: description,
+    excerpt: visibleText(html).slice(0, 1500),
   };
+}
+
+// Plain text of the page, used as context for the AI (what the business says about itself).
+export function visibleText(html) {
+  return html
+    .replace(/<(script|style|noscript|svg)[\s\S]*?<\/\1>/gi, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&amp;/g, '&')
+    .replace(/\s+/g, ' ')
+    .trim();
 }
 
 export async function checkSite(rawUrl, { fetchImpl = fetch, timeoutMs = 6000 } = {}) {

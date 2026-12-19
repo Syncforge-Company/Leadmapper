@@ -32,6 +32,7 @@ export function mapPlace(place) {
 
   return {
     id: place.place_id ?? place.data_id ?? place.title,
+    dataId: place.data_id ?? '',
     name: place.title ?? 'Sem nome',
     category: place.type ?? '',
     address: place.address ?? '',
@@ -58,4 +59,29 @@ export async function searchPlaces({ fetchImpl = fetch, ...options }) {
 
   const places = payload.local_results ?? (payload.place_results ? [payload.place_results] : []);
   return places.map(mapPlace);
+}
+
+// Up to five recent review snippets, used only as context for the AI. One call = one SerpAPI search.
+export async function fetchReviews({ apiKey, dataId, fetchImpl = fetch }) {
+  const params = new URLSearchParams({
+    engine: 'google_maps_reviews',
+    data_id: dataId,
+    hl: 'pt-br',
+    sort_by: 'qualityScore',
+    api_key: apiKey,
+  });
+  const response = await fetchImpl(`${ENDPOINT}?${params}`, { signal: AbortSignal.timeout(20000) });
+  const payload = await response.json().catch(() => ({}));
+
+  if (!response.ok || payload.error) {
+    throw new Error(`SerpAPI: ${payload.error ?? `HTTP ${response.status}`}`);
+  }
+
+  return (payload.reviews ?? [])
+    .map((review) => ({
+      rating: Number(review.rating ?? 0),
+      text: String(review.extracted_snippet?.original ?? review.snippet ?? '').trim().slice(0, 400),
+    }))
+    .filter((review) => review.text)
+    .slice(0, 5);
 }

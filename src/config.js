@@ -11,6 +11,10 @@ export const config = {
   city: process.env.CITY ?? 'Manaus AM',
   coords: process.env.MAPS_COORDS ?? process.env.MANAUS_COORDS ?? '-3.1190,-60.0217',
   senderName: process.env.SENDER_NAME ?? 'Davi',
+  anthropicKey: process.env.ANTHROPIC_API_KEY ?? '',
+  aiModel: process.env.AI_MODEL ?? 'claude-haiku-5-5',
+  aiPreviewModel: process.env.AI_PREVIEW_MODEL ?? 'claude-sonnet-5-5',
   contactsFile: fileURLToPath(new URL('../data/contacts.json', import.meta.url)),
+  previewsDir: fileURLToPath(new URL('../data/previews', import.meta.url)),
   publicDir: fileURLToPath(new URL('../public', import.meta.url)),
 };
