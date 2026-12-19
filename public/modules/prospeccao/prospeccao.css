@@ -50,6 +50,33 @@
 .prospeccao .message summary { cursor: pointer; font-weight: 600; color: var(--blue); }
 .prospeccao .message textarea { width: 100%; margin-top: 8px; resize: vertical; }
 
+.prospeccao .ai[hidden] { display: none; }
+.prospeccao .ai {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: 10px;
+  background: var(--bg);
+}
+.prospeccao .ai button { min-height: 40px; font-size: 14px; }
+.prospeccao .ai-label {
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--navy);
+  color: var(--white);
+  font-size: 12px;
+  font-weight: 800;
+}
+.prospeccao .ai-error { margin: 6px 0 0; font-size: 14px; color: #c2410c; }
+.prospeccao .ai-error:empty { display: none; }
+
+.prospeccao .site-prompt { margin-top: 12px; }
+.prospeccao .site-prompt summary { cursor: pointer; font-weight: 600; color: var(--blue); }
+.prospeccao .site-prompt textarea { width: 100%; margin: 8px 0; resize: vertical; font-size: 14px; }
+
 .prospeccao .lead-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 16px; }
 .prospeccao .lead-actions .status { margin-left: auto; }
 .prospeccao .whatsapp { background: var(--green); }

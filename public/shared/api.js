@@ -5,6 +5,13 @@ async function request(path, options) {
   return body;
 }
 
+const post = (path, body) =>
+  request(path, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+
 export const api = {
   config: () => request('/api/config'),
 
@@ -12,6 +19,12 @@ export const api = {
     request(`/api/leads?${new URLSearchParams({ niche, specialty, pages })}`),
 
   contacts: () => request('/api/contacts'),
+
+  ai: {
+    message: (lead) => post('/api/ai/message', { lead }),
+    preview: (lead) => post('/api/ai/preview', { lead }),
+    sitePrompt: (lead) => post('/api/ai/site-prompt', { lead }),
+  },
 
   // Works for a lead from a search or for a saved contact: both have id, name, phone and niche.
   setStatus: ({ id, name, phone, niche }, status) =>
