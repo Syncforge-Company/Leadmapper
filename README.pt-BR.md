@@ -21,7 +21,13 @@ Ferramenta de prospecção local da **SyncForge**. Busca empresas de Manaus no G
 4. **Escreve a primeira mensagem** por nicho, abrindo com o principal problema encontrado. Dá para editar a mensagem e abrir direto no WhatsApp (só para celulares).
 5. **Controla os contatos**: cada lead tem um status (novo, mensagem enviada, respondeu, fechou, descartado). Quem já foi contatado fica escondido por padrão, para ninguém mandar mensagem duas vezes para a mesma empresa. Abrir o WhatsApp marca o lead como "mensagem enviada".
 6. **Exporta CSV** da lista atual (separado por ponto e vírgula, abre no Excel).
-7. **Página de Contatos**: todos que já foram contatados, com o total por status e filtros por status, nicho e nome. Voltar um contato para "Novo" devolve ele para a lista de prospecção.
+7. **IA (Claude API)**, para cada lead:
+   - **Reescrever mensagem**: uma primeira mensagem que cita algo real do negócio (avaliações, site atual, especialidade).
+   - **Prévia do site**: uma página HTML de prévia com o nome, os serviços e os botões de contato do negócio, salva em `data/previews/`. Abra ou baixe o HTML para publicar e mandar o link.
+   - **Prompt do site**: o briefing para colar numa ferramenta de IA e construir o site oficial quando o cliente fechar (seções, SEO local, perguntas frequentes e llms.txt, regras da profissão, checklist).
+
+   A IA usa só dados públicos do negócio e segue as regras de publicidade de cada profissão (OAB, CFC, CFP). Ela nunca inventa depoimentos, números ou preços.
+8. **Página de Contatos**: todos que já foram contatados, com o total por status e filtros por status, nicho e nome. Voltar um contato para "Novo" devolve ele para a lista de prospecção.
 
 ![Página de Contatos com dados de exemplo](docs/contatos.jpg)
 
@@ -40,6 +46,9 @@ npm start              # http://127.0.0.1:3000
 | `SENDER_NAME` | | `Davi` | Nome usado na primeira mensagem |
 | `CITY` | | `Manaus AM` | Adicionado a todas as buscas |
 | `MAPS_COORDS` | | `-3.1190,-60.0217` | Centro do mapa da busca |
+| `ANTHROPIC_API_KEY` | | | Chave da Claude API; sem ela os botões de IA ficam escondidos |
+| `AI_MODEL` | | `claude-haiku-5-5` | Modelo para mensagens e prompts do site |
+| `AI_PREVIEW_MODEL` | | `claude-sonnet-5-5` | Modelo para as prévias |
 | `PORT` / `HOST` | | `3000` / `127.0.0.1` | Endereço do servidor |
 
 ```bash
@@ -50,6 +59,10 @@ npm test      # node:test, sem precisar de internet
 ## 💸 Uso da SerpAPI
 
 Cada especialidade × página é uma busca da SerpAPI. O app mostra quantas buscas a pesquisa vai usar antes de você clicar em **Buscar leads**. Buscar "todas as especialidades" de um nicho com 1 página usa de 3 a 5 buscas.
+
+## 🤖 Uso da Claude API
+
+Cada botão de IA é uma chamada à Claude API, cobrada pela Anthropic por uso (separada dos planos do app do Claude). A primeira ação de IA em um lead também busca até cinco avaliações do Google, o que gasta mais uma busca da SerpAPI; as avaliações ficam guardadas até o servidor reiniciar.
 
 ## 🧱 Estrutura
 
@@ -63,6 +76,12 @@ src/
   site-check.js        verificação dos sites
   score.js             score e motivos
   contacts.js          status dos contatos em data/contacts.json
+  ai/
+    claude.js          cliente da Claude API (Messages)
+    lead-context.js    valida o lead e organiza os dados públicos dele
+    prompts.js         prompts da mensagem, da prévia e do briefing do site
+    previews.js        salva as prévias e serve sem scripts
+    index.js           as três tarefas de IA
 public/
   index.html           casca: topo, menu e área da página
   shared/
@@ -90,9 +109,14 @@ Crie `public/modules/<nome>/` com `<nome>.html`, `<nome>.css` e `<nome>.js`, adi
 | `GET` | `/api/leads?niche=&specialty=&pages=` | Faz a busca (`specialty=all` para todas, `pages` de 1 a 3) |
 | `GET` | `/api/contacts` | Status de contato salvos |
 | `PUT` | `/api/contacts` | `{ id, status, name, phone, niche }`; o status `novo` apaga o registro |
+| `POST` | `/api/ai/message` | `{ lead }` → `{ text }` |
+| `POST` | `/api/ai/preview` | `{ lead }` → `{ url }` |
+| `POST` | `/api/ai/site-prompt` | `{ lead }` → `{ text }` |
+| `GET` | `/previews/<arquivo>.html` | Prévia gerada, servida com uma CSP que bloqueia scripts e formulários |
 
 ## 📝 Observações
 
 - Os status de contato ficam em `data/contacts.json`, na máquina que roda o servidor. Se várias pessoas forem prospectar, usem uma instância só ou compartilhem esse arquivo.
+- As prévias ficam em `data/previews/`, na máquina que roda o servidor. Para mandar uma para o lead, publique antes o HTML baixado em algum lugar público.
 - A verificação do site lê só a primeira página de cada site, com limite de 6 segundos.
 - As mensagens nunca prometem resultado. Páginas de advogados e psicólogos precisam seguir as regras de publicidade da OAB e do CFP.
