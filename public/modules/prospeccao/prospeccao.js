@@ -19,6 +19,7 @@ export function mount(root, { config }) {
   $('#specialty').value = state.specialty;
   $('#pages').value = state.pages;
   updateEstimate();
+  $('#ai-off').hidden = config.aiConfigured;
 
   $('#niche').addEventListener('change', () => {
     renderSpecialties();
@@ -139,9 +140,10 @@ function renderLead(lead) {
 
   const textarea = find('textarea');
   const whatsapp = find('.whatsapp');
-  textarea.value = buildMessage(lead, findNiche(lead.niche), ui.config.senderName);
+  textarea.value = lead.ai?.message ?? buildMessage(lead, findNiche(lead.niche), ui.config.senderName);
   updateWhatsappLink(whatsapp, lead, textarea.value);
   textarea.addEventListener('input', () => updateWhatsappLink(whatsapp, lead, textarea.value));
+  setupAi(node, lead, { textarea, whatsapp });
 
   whatsapp.addEventListener('click', () => {
     if (!lead.contact) changeStatus(lead, 'enviado', node);
@@ -169,6 +171,84 @@ function renderLead(lead) {
   node.classList.toggle('contacted', Boolean(lead.contact));
 
   return node;
+}
+
+// AI results are kept on the lead, so they survive filters and page changes.
+function setupAi(node, lead, { textarea, whatsapp }) {
+  const find = (selector) => node.querySelector(selector);
+  const error = find('.ai-error');
+  if (!ui.config.aiConfigured) {
+    find('.ai').hidden = true;
+    return;
+  }
+  lead.ai ??= {};
+
+  const showPreview = () => {
+    if (!lead.ai.previewUrl) return;
+    find('.preview-open').href = lead.ai.previewUrl;
+    find('.preview-download').href = lead.ai.previewUrl;
+    find('.preview-download').download = lead.ai.previewUrl.split('/').pop().split('?')[0];
+    find('.preview-open').hidden = false;
+    find('.preview-download').hidden = false;
+    find('.ai-preview').textContent = 'Gerar outra prévia';
+  };
+
+  const showSitePrompt = () => {
+    if (!lead.ai.sitePrompt) return;
+    const details = find('.site-prompt');
+    details.querySelector('textarea').value = lead.ai.sitePrompt;
+    details.hidden = false;
+  };
+
+  async function run(button, task, onDone) {
+    const label = button.textContent;
+    button.disabled = true;
+    button.textContent = 'Gerando…';
+    error.textContent = '';
+    try {
+      onDone(await api.ai[task](lead));
+    } catch (failure) {
+      error.textContent = failure.message;
+    } finally {
+      button.disabled = false;
+      if (button.textContent === 'Gerando…') button.textContent = label;
+    }
+  }
+
+  find('.ai-message').addEventListener('click', (event) =>
+    run(event.currentTarget, 'message', ({ text }) => {
+      lead.ai.message = text;
+      textarea.value = text;
+      textarea.closest('details').open = true;
+      updateWhatsappLink(whatsapp, lead, text);
+    }));
+
+  find('.ai-preview').addEventListener('click', (event) =>
+    run(event.currentTarget, 'preview', ({ url }) => {
+      lead.ai.previewUrl = `${url}?v=${Date.now()}`;
+      showPreview();
+    }));
+
+  find('.ai-site-prompt').addEventListener('click', (event) =>
+    run(event.currentTarget, 'sitePrompt', ({ text }) => {
+      lead.ai.sitePrompt = text;
+      showSitePrompt();
+      find('.site-prompt').open = true;
+    }));
+
+  find('.copy-site-prompt').addEventListener('click', async (event) => {
+    const prompt = find('.site-prompt textarea');
+    try {
+      await navigator.clipboard.writeText(prompt.value);
+      event.target.textContent = 'Copiado!';
+      setTimeout(() => (event.target.textContent = 'Copiar prompt'), 1500);
+    } catch {
+      prompt.select();
+    }
+  });
+
+  showPreview();
+  showSitePrompt();
 }
 
 function renderSite(element, lead) {
