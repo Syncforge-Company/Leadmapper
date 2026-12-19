@@ -2,6 +2,7 @@
 
 import { api } from '../../shared/api.js';
 import { toCsv } from '../../shared/csv.js';
+import { nicheOptions } from '../../shared/dom.js';
 import { buildMessage, whatsappLink } from '../../shared/message.js';
 import { findNiche } from '../../shared/niches.js';
 
@@ -13,7 +14,7 @@ export function mount(root, { config }) {
   const $ = (selector) => root.querySelector(selector);
   ui = { root, $, config };
 
-  $('#niche').replaceChildren(...config.niches.map((niche) => new Option(niche.label, niche.id)));
+  $('#niche').replaceChildren(...nicheOptions());
   $('#niche').value = state.niche ?? config.niches[0].id;
   renderSpecialties();
   $('#specialty').value = state.specialty;

@@ -40,3 +40,14 @@ test('csv escapes separators and quotes', () => {
   assert.ok(row.startsWith('"Silva; Souza ""Advogados"""'));
   assert.match(row, /a \| b/);
 });
+
+test('every niche is complete and has a unique id', () => {
+  const ids = new Set();
+  for (const niche of NICHES) {
+    assert.ok(!ids.has(niche.id), `duplicated ${niche.id}`);
+    ids.add(niche.id);
+    assert.ok(niche.group && niche.label && niche.pitch && niche.rules, niche.id);
+    assert.ok(niche.specialties.length >= 2, niche.id);
+  }
+  assert.ok(NICHES.length >= 20);
+});

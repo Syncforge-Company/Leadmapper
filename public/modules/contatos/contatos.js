@@ -1,6 +1,7 @@
 // Contatos: everyone already contacted, with totals per status and a way to move them forward.
 
 import { api } from '../../shared/api.js';
+import { nicheOptions } from '../../shared/dom.js';
 import { findNiche } from '../../shared/niches.js';
 
 let ui = null;
@@ -16,7 +17,7 @@ export async function mount(root, { config }) {
   );
   $('#filter-niche').replaceChildren(
     new Option('Todos', ''),
-    ...config.niches.map((niche) => new Option(niche.label, niche.id)),
+    ...nicheOptions(),
   );
   for (const id of ['#filter-status', '#filter-niche', '#filter-name']) {
     $(id).addEventListener('input', render);
