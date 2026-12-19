@@ -1,0 +1,42 @@
+<section class="contatos">
+  <h1>Contatos</h1>
+
+  <ul id="totals" class="totals"></ul>
+
+  <div class="filters card">
+    <label>
+      Status
+      <select id="filter-status"></select>
+    </label>
+    <label>
+      Nicho
+      <select id="filter-niche"></select>
+    </label>
+    <label class="grow">
+      Buscar pelo nome
+      <input id="filter-name" type="search" placeholder="Ex.: Silva Advogados">
+    </label>
+  </div>
+
+  <p id="feedback" class="feedback" role="status"></p>
+
+  <div id="empty" class="empty card" hidden>
+    <p>Nenhum contato ainda.</p>
+    <p class="hint">
+      Os leads aparecem aqui quando você abre o WhatsApp ou muda o status na
+      <a class="link" href="#prospeccao">Prospecção</a>.
+    </p>
+  </div>
+
+  <ol id="contacts" class="contacts"></ol>
+
+  <template id="contact-template">
+    <li class="contact card">
+      <div>
+        <h2 class="contact-name"></h2>
+        <p class="contact-meta"></p>
+      </div>
+      <select class="status" aria-label="Status do contato"></select>
+    </li>
+  </template>
+</section>

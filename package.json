@@ -1,0 +1,15 @@
+{
+  "name": "leadmapper",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Local lead prospecting for SyncForge using Google Maps data from SerpAPI.",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test"
+  }
+}

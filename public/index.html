@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LeadMapper · SyncForge</title>
+  <link rel="icon" href="logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="shared/base.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img class="brand-mark" src="logo.svg" alt="SyncForge" width="40" height="40">
+      <div>
+        <strong>LeadMapper</strong>
+        <small>SyncForge · prospecção local</small>
+      </div>
+    </div>
+    <nav class="nav" aria-label="Páginas">
+      <a href="#prospeccao" data-module="prospeccao">Prospecção</a>
+      <a href="#contatos" data-module="contatos">Contatos</a>
+    </nav>
+    <p id="api-status" class="api-status"></p>
+  </header>
+
+  <main id="view"></main>
+
+  <script type="module" src="shared/router.js"></script>
+</body>
+</html>

@@ -1,0 +1,73 @@
+<section class="prospeccao">
+  <h1>Prospecção</h1>
+
+  <div class="search card">
+    <form id="search-form">
+      <label>
+        Nicho
+        <select id="niche" required></select>
+      </label>
+      <label>
+        Especialidade
+        <select id="specialty"></select>
+      </label>
+      <label>
+        Páginas por busca
+        <select id="pages">
+          <option value="1">1 (até 20 por busca)</option>
+          <option value="2">2 (até 40 por busca)</option>
+          <option value="3">3 (até 60 por busca)</option>
+        </select>
+      </label>
+      <button id="search-button" type="submit">Buscar leads</button>
+    </form>
+    <p id="estimate" class="hint"></p>
+  </div>
+
+  <div class="toolbar card" id="toolbar" hidden>
+    <p id="summary"></p>
+    <div class="toolbar-actions">
+      <label class="check">
+        <input id="hide-contacted" type="checkbox" checked>
+        Esconder quem já foi contatado
+      </label>
+      <label>
+        Score mínimo
+        <select id="min-score">
+          <option value="0">Todos</option>
+          <option value="40">40+</option>
+          <option value="60">60+</option>
+          <option value="80">80+</option>
+        </select>
+      </label>
+      <button id="export" type="button" class="secondary">Exportar CSV</button>
+    </div>
+  </div>
+
+  <p id="feedback" class="feedback" role="status"></p>
+  <ol id="leads" class="leads"></ol>
+
+  <template id="lead-template">
+    <li class="lead card">
+      <div class="lead-head">
+        <div>
+          <h2 class="lead-name"></h2>
+          <p class="lead-meta"></p>
+        </div>
+        <span class="score" title="Score de oportunidade"></span>
+      </div>
+      <p class="lead-site"></p>
+      <ul class="reasons"></ul>
+      <details class="message">
+        <summary>Mensagem de abordagem</summary>
+        <textarea rows="8" aria-label="Mensagem"></textarea>
+      </details>
+      <div class="lead-actions">
+        <a class="button whatsapp" target="_blank" rel="noopener">Abrir no WhatsApp</a>
+        <button class="secondary copy" type="button">Copiar mensagem</button>
+        <a class="link maps" target="_blank" rel="noopener">Ver no Maps</a>
+        <select class="status" aria-label="Status do contato"></select>
+      </div>
+    </li>
+  </template>
+</section>
