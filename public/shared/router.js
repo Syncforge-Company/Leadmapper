@@ -3,8 +3,8 @@
 
 import { api } from './api.js';
 
-const MODULES = ['prospeccao', 'contatos'];
-const DEFAULT_MODULE = 'prospeccao';
+const MODULES = ['dashboard', 'prospeccao', 'contatos'];
+const DEFAULT_MODULE = 'dashboard';
 
 const view = document.getElementById('view');
 const loadedStyles = new Set();
@@ -45,22 +45,31 @@ async function show(name) {
   }
 }
 
-function setApiStatus(text, isError) {
-  const element = document.getElementById('api-status');
-  element.textContent = text;
-  element.classList.toggle('error', isError);
+// Integration status at the bottom of the sidebar.
+function renderApiStatus(items) {
+  document.getElementById('api-status').replaceChildren(
+    ...items.map(({ text, state }) => {
+      const item = document.createElement('li');
+      item.textContent = text;
+      if (state) item.className = state;
+      return item;
+    }),
+  );
 }
 
 async function start() {
   try {
     context = { config: await api.config() };
   } catch {
-    setApiStatus('Não foi possível falar com o servidor', true);
+    renderApiStatus([{ text: 'Servidor fora do ar', state: 'error' }]);
     return;
   }
 
-  const { configured } = context.config;
-  setApiStatus(configured ? 'SerpAPI configurada' : 'Defina SERP_API_KEY no .env para buscar', !configured);
+  const { configured, aiConfigured } = context.config;
+  renderApiStatus([
+    { text: configured ? 'SerpAPI conectada' : 'SerpAPI sem chave', state: configured ? '' : 'off' },
+    { text: aiConfigured ? 'Claude API conectada' : 'Claude API sem chave', state: aiConfigured ? '' : 'off' },
+  ]);
 
   addEventListener('hashchange', () => show(moduleFromHash()));
   show(moduleFromHash());
